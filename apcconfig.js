@@ -17,7 +17,10 @@ module.exports = function(RED) {
         node.client = new ApcAccess();
 
         function connect() {
-          node.client.connect(node.host, node.port);
+          node.client.connect(node.host, node.port)
+            .catch((error) => {
+              node.error(error);
+            });
         }
 
         node.client.on('connect', () => {
@@ -31,12 +34,8 @@ module.exports = function(RED) {
           var timeout = node.interval * Math.pow(node.decay, node.attemts);
           timeout = timeout > node.maxInterval ? node.maxInterval : timeout;
           node.emit('status',{fill:"red",shape:"ring",text:"offline"});
-          node.log("Disconnected. Tries to reconnect in "+timeout/1000+" seconds.");
+          node.warn("Disconnected. Tries to reconnect in "+timeout/1000+" seconds.");
           node.timeout = setTimeout(connect, timeout);
-        });
-
-        node.client.on('error', (error) => {
-          node.error(error);
         });
 
         this.on("close", function() {

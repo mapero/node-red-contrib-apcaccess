@@ -20,6 +20,10 @@ module.exports = function(RED) {
         });
 
         node.on('input', function(msg) {
+          function onError(error) {
+            node.error(error, msg);
+          }
+
           if (validCmds.indexOf(msg.payload) > -1 && node.server.client.isConnected) {
             switch(msg.payload) {
               case 'status':
@@ -27,21 +31,24 @@ module.exports = function(RED) {
                   .then(function(result) {
                     msg.payload = result;
                     node.send(msg);
-                  });
+                  })
+                  .catch(onError);
                   break;
               case 'statusJson':
                 node.server.client.getStatusJson()
                   .then(function(result) {
                     msg.payload = result;
                     node.send(msg);
-                  });
+                  })
+                  .catch(onError);
                   break;
               case 'events':
                 node.server.client.getEvents()
                   .then(function(result) {
                     msg.payload = result;
                     node.send(msg);
-                  });
+                  })
+                  .catch(onError);
                   break;
             }
           } else if (!node.server.client.isConnected) {
